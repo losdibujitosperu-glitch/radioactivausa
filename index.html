@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFD400">
+<meta name="msapplication-navbutton-color" content="#FFD400">
+<title>Radio Activa USA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{
+height:100vh;
+background:
+radial-gradient(circle at 50% 35%, rgba(255,180,0,0.25), transparent 55%),
+radial-gradient(circle at 70% 65%, rgba(255,80,0,0.18), transparent 60%),
+#000;
+display:flex;
+justify-content:center;
+align-items:flex-start;
+color:#fff
+}
+.app{width:100%;max-width:430px;height:100%;padding:40px 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.title{font-size:28px;font-weight:800;letter-spacing:2px}
+
+.outer-circle{
+width:78vw;height:78vw;max-width:300px;max-height:300px;
+margin:140px auto 30px;
+  transform: translateY(-70px);
+border-radius:50%;border:8px solid #3a3a3a;
+display:flex;justify-content:center;align-items:center
+}
+
+.inner-circle{
+width:88%;height:88%;
+border-radius:50%;
+position:relative;
+background:#000;
+display:flex;justify-content:center;align-items:center
+}
+
+.inner-circle.clean-circle::after{
+content:"";
+position:absolute;
+width:12px;
+height:12px;
+background:#1a1a1a;
+border-radius:50%;
+}
+
+.logo-full{
+width:108%;
+height:108%;
+object-fit:cover;
+border-radius:50%;
+clip-path:circle(50% at 50% 50%);
+}
+
+.meta{
+  transform: translateY(-85px);
+  margin-top:20px;
+  max-width:100%}
+.artist{font-size:14px;opacity:.7;margin-bottom:4px}
+.track{font-size:20px;font-weight:700;margin-top:6px;line-height:1.3;max-width:100%;word-break:break-word;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.play{
+  margin-top:-15px;
+
+  transform: translateY(-40px);
+
+width:78px;height:78px;border-radius:50%;
+background:var(--accent,#111);
+transition:background .25s;display:flex;justify-content:center;align-items:center;
+margin:50px auto 10px;cursor:pointer
+}
+.play i{font-size:32px}
+
+.social{
+  margin-top:-25px;
+
+  transform: translateY(-40px);
+display:flex;justify-content:space-evenly;margin-top:40px}
+.social a{
+width:52px;height:52px;border-radius:50%;
+background:#1a1a1a;color:#fff;
+display:flex;justify-content:center;align-items:center;
+font-size:20px;text-decoration:none
+}
+
+/* FONDO DINÁMICO DESDE LOGO */
+#bg-dynamic{
+position:fixed;
+top:0;left:0;width:100%;height:100%;
+background-size:cover;
+background-position:center;
+filter:blur(35px) brightness(.45);
+transform:scale(1.2);
+z-index:-1
+}
+
+/* ANIMACIÓN DEL DISCO */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.inner-circle.spinning{
+  animation: spin 8s linear infinite;
+}
+
+/* LOGO ARRIBA */
+.top-logo{
+  width:min(70vw, 260px);
+  height:auto;
+  display:block;
+  margin:0 auto;
+}
+
+/* PLAY PERFECTO CÍRCULO */
+.play{
+  position: relative;      /* NO depende del metadata */
+  margin-top: 20px;        /* lo baja */
+  transform: translateY(-22px); /* ajuste fino hacia abajo */
+
+  width:78px;
+  height:78px;
+  min-width:78px;
+  min-height:78px;
+  aspect-ratio: 1 / 1;
+
+  border-radius:50%;
+  overflow:hidden;
+  background:var(--accent,#111);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  border:2px solid rgba(255,255,255,.08);
+  flex-shrink:0; /* evita aplastado */
+}
+.play i{color:#fff;}
+
+/* ===== BOTÓN FLOTANTE INSTALAR (ACRÍLICO) ===== */
+.install-btn{
+  position:fixed;
+  right:16px;
+  top:120px;
+  z-index:9999;
+  padding:12px 14px;
+  border-radius:18px;
+  display:none; /* aparece solo cuando el navegador lo permite */
+  gap:10px;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:14px;
+  color:#000;
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.25);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 25px rgba(0,0,0,.35);
+  cursor:pointer;
+  user-select:none;
+}
+.install-btn i{
+  font-size:16px;
+}
+.install-btn:active{
+  transform: scale(.98);
+}
+
+</style>
+<link rel="apple-touch-icon" href="https://i.postimg.cc/1X1sp8JC/Picsart-26-01-13-02-21-58-698.png">
+<link rel="icon" href="https://i.postimg.cc/1X1sp8JC/Picsart-26-01-13-02-21-58-698.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Radio Activa USA">
+</head>
+
+<body>
+
+<div id="bg-dynamic"></div>
+<button class="install-btn" id="installBtn"><i class="fas fa-download"></i>Instalar app</button>
+
+
+<div class="app">
+  <div class="title"><img src="https://i.postimg.cc/KjX63CJ5/Picsart-26-01-13-03-08-44-787.png" alt="Radio Activa USA" class="top-logo"></div>
+
+  <div class="outer-circle">
+    <div class="inner-circle clean-circle" id="disc">
+      <img src="https://i.postimg.cc/1X1sp8JC/Picsart-26-01-13-02-21-58-698.png" class="logo-full">
+    </div>
+  </div>
+
+  <div class="meta">
+    <div class="artist">Cargando…</div>
+    <div class="track">Cargando metadata…</div>
+  </div>
+
+  <div class="play" id="playBtn"><i class="fas fa-play"></i></div>
+
+  <div class="social">
+    <a href="https://www.facebook.com/radioactivafs" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>
+    <a href="#"><i class="fab fa-x-twitter"></i></a>
+    <a href="https://wa.me/14795612482" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
+    <a href="#"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.radioactivausa.com" target="_blank" rel="noopener"><i class="fas fa-globe"></i></a>
+  </div>
+</div>
+
+<audio id="radioPlayer" preload="none">
+  <source src="https://radio.conecta2service.com/8072/stream" type="audio/mpeg">
+</audio>
+
+<script>
+/* fondo dinámico */
+function syncBackground(){
+  const cover = document.querySelector('.logo-full');
+  const bg = document.getElementById('bg-dynamic');
+  if(cover && bg){
+    bg.style.backgroundImage = `url(${cover.src})`;
+  }
+}
+window.addEventListener('load', syncBackground);
+
+/* ===== METADATA EN VIVO ===== */
+const META_URL = "https://radio.conecta2service.com/cp/get_info.php?p=8072";
+const artistEl = document.querySelector('.artist');
+const trackEl  = document.querySelector('.track');
+const coverImg = document.querySelector('.logo-full');
+const root = document.documentElement;
+
+function setAccentFromTitle(title){
+  // colores fuertes predefinidos (vibrantes)
+  const colors = ["#ff0055","#ff7a00","#00c7ff","#8cff00","#b400ff","#ffd000"];
+  let idx = 0;
+  for(let i=0;i<title.length;i++){ idx = (idx + title.charCodeAt(i)) % colors.length; }
+  const c = colors[idx];
+  root.style.setProperty('--accent', c);
+}
+
+async function fetchMetadata(){
+  try{
+    const res = await fetch(META_URL, { cache: "no-store" });
+    const data = await res.json();
+
+    if(trackEl && data.title){
+      trackEl.textContent = data.title;
+      setAccentFromTitle(data.title);
+    }
+    if(artistEl){
+      const dj = (data.djusername && data.djusername !== "No DJ") ? data.djusername : "EN VIVO";
+      artistEl.textContent = dj;
+    }
+    if(coverImg && data.art){
+      if(coverImg.src !== data.art){
+        coverImg.src = data.art;
+        syncBackground();
+      }
+    }
+
+    // actualizar notificación Android con lo último
+    updateMediaSessionNow();
+  }catch(e){
+    console.log("Metadata no disponible:", e);
+  }
+}
+
+window.addEventListener('load', () => {
+  fetchMetadata();
+  updateMediaSessionNow();
+  setInterval(fetchMetadata, 15000);
+});
+
+/* ===== PLAY RADIO + GIRO ===== */
+const playBtn = document.getElementById('playBtn');
+const icon = playBtn.querySelector('i');
+const player = document.getElementById('radioPlayer');
+const disc = document.getElementById('disc');
+
+playBtn.addEventListener('click', async () => {
+  if(player.paused){
+    try{
+      player.load();
+      await player.play();
+      icon.classList.replace('fa-play','fa-pause');
+      if(hasMediaSession) navigator.mediaSession.playbackState = 'playing';
+      updateMediaSessionNow();
+      disc.classList.add('spinning');
+      playBtn.style.filter = "drop-shadow(0 0 14px var(--accent)) drop-shadow(0 0 22px var(--accent))";
+    }catch(e){
+      alert('No se pudo reproducir el audio');
+    }
+  }else{
+    player.pause();
+    icon.classList.replace('fa-pause','fa-play');
+    if(hasMediaSession) navigator.mediaSession.playbackState = 'paused';
+    updateMediaSessionNow();
+    disc.classList.remove('spinning');
+    playBtn.style.filter = "none";
+  }
+});
+
+/* ===== MEDIA SESSION ANDROID (BLOQUEO / NOTIFICACIÓN) ===== */
+const hasMediaSession = ('mediaSession' in navigator);
+
+function updateMediaSessionNow(){
+  if(!hasMediaSession) return;
+
+  const titleText  = (trackEl && trackEl.textContent) ? trackEl.textContent.trim() : '';
+  const artistText = (artistEl && artistEl.textContent) ? artistEl.textContent.trim() : '';
+  const title  = (!titleText || titleText.toLowerCase().includes('cargando')) ? 'Radio Activa USA' : titleText;
+  const artist = (!artistText || artistText.toLowerCase().includes('cargando')) ? 'EN VIVO' : artistText;
+
+  const artSrc = (coverImg && coverImg.src) ? coverImg.src : (document.querySelector('.logo-full')?.src);
+
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title,
+    artist,
+    album: 'Radio Online',
+    artwork: [
+      { src: artSrc, sizes: '96x96', type: 'image/png' },
+      { src: artSrc, sizes: '128x128', type: 'image/png' },
+      { src: artSrc, sizes: '192x192', type: 'image/png' },
+      { src: artSrc, sizes: '256x256', type: 'image/png' },
+      { src: artSrc, sizes: '384x384', type: 'image/png' },
+      { src: artSrc, sizes: '512x512', type: 'image/png' }
+    ]
+  });
+}
+
+if (hasMediaSession) {
+  // Acciones reales: play pausa desde la notificación
+  navigator.mediaSession.setActionHandler('play', async () => {
+    if(player.paused){
+      try{ player.load(); await player.play(); }catch(e){}
+    }
+  });
+  navigator.mediaSession.setActionHandler('pause', () => {
+    if(!player.paused) player.pause();
+  });
+}
+
+</script>
+
+
+<script>
+/* ===== PWA SERVICE WORKER ===== */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error', err));
+  });
+}
+
+/* ===== PWA INSTALL PROMPT (BOTÓN INSTALAR) ===== */
+let deferredPrompt = null;
+const installBtn = document.getElementById('installBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if(installBtn) installBtn.style.display = 'inline-flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  if(installBtn) installBtn.style.display = 'none';
+});
+
+if(installBtn){
+  installBtn.addEventListener('click', async () => {
+    if(!deferredPrompt){
+      // si ya está instalada o no disponible, ocultar para no molestar
+      installBtn.style.display = 'none';
+      return;
+    }
+    deferredPrompt.prompt();
+    try{
+      await deferredPrompt.userChoice;
+    }catch(e){}
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  });
+}
+
+</script>
+
+</body>
+</html>
